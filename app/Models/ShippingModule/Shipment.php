@@ -2,6 +2,7 @@
 
 #namespace App\Models;
 namespace App\Models\ShippingModule;
+use App\Models\Customer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -38,6 +39,7 @@ class Shipment extends Model
         'booking_date',
         'expected_delivery',
         'notes',
+        'created_by',
     ];
 
     protected function casts(): array
@@ -47,9 +49,13 @@ class Shipment extends Model
         ];
     }
 
-    public function customer(): BelongsTo
+    // public function customer(): BelongsTo
+    // {
+    //     return $this->belongsTo(Customer::class);
+    // }
+    public function customer()
     {
-        return $this->belongsTo(Customer::class);
+        return $this->belongsTo(Customer::class, 'customer_id');
     }
 
     public function trackingEvents(): HasMany

@@ -13,6 +13,10 @@ use App\Exports\ExpensesExport;
 use App\Exports\PaymentsExport;
 use App\Exports\SupplierPaymentsExport;
 
+
+use App\Exports\ConsignersExport;
+
+use App\Exports\DynamicExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ExportController extends Controller
@@ -83,4 +87,14 @@ public function supplierPayments()
         'supplier-payments.xlsx'
     );
 }
+
+/////
+public function consigners()
+{
+    return Excel::download(
+        new ConsignersExport,
+        'consigners.xlsx'
+    );
+}
+
 }

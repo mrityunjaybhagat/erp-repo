@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\ExportController;
 use App\Http\Controllers\Api\ImportController;
 // Add these to routes/api.php.
 use App\Http\Controllers\Api\AuthModule\AuthController;
+use App\Http\Controllers\Api\OtpController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SupplierController;
@@ -48,8 +49,20 @@ use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ContactEnquiryController;
 use App\Http\Controllers\Api\FaqController;
 // use App\Http\Controllers\Api\ShippingModule\PriceEnquiryController;
-// use App\Http\Controllers\Api\ShippingModule\ShipmentController;
+use App\Http\Controllers\Api\BookingModule\BookingController;
+use App\Http\Controllers\Api\BookingModule\IncomingController;
+use App\Http\Controllers\Api\ConsignerController;
+use App\Http\Controllers\Api\ConsigneeController;
+use App\Http\Controllers\Api\BranchController;
 
+use App\Http\Controllers\Api\ShippingModule\ShipmentController;
+use App\Http\Controllers\Api\ShippingModule\ShipmentContactController;
+
+use App\Http\Controllers\Api\ModuleModule\ModuleController;
+
+use App\Http\Controllers\Api\DynamicExportController;
+
+Route::get('/modules', [ModuleController::class, 'index']);
 
 Route::apiResource('customers', CustomerController::class);
 Route::apiResource('products', ProductController::class);
@@ -59,15 +72,28 @@ Route::apiResource('invoices', InvoiceController::class);
 Route::apiResource('expenses', ExpenseController::class);
 Route::apiResource('cash-vouchers', CashVoucherController::class);
 Route::apiResource('user-types', UserTypeController::class);
+Route::middleware('auth:sanctum')->get(
+    'users/profile',
+    [UserController::class, 'getUserData']
+);
 Route::apiResource('users', UserController::class);
+
+
+Route::apiResource('users', UserController::class);
+
 //Route::apiResource('categories', CategoryController::class);
 // Route::apiResource('posts', PostController::class);
 // Route::apiResource('magazines', MagazineController::class);
 
 //Auth COntroler
 Route::post('login', [AuthController::class, 'login']);
+Route::post('/mobile-login', [AuthController::class, 'mobileLogin']);
 Route::post('forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('logout', [AuthController::class, 'logout']);
+Route::post('otp/send', [OtpController::class, 'send']);
+Route::post('otp/verify', [OtpController::class, 'verify']);
+Route::post('complete-profile', [AuthController::class, 'completeProfile']);
+
 
 
 Route::get('reports/gst-summary', [ReportController::class, 'gstSummary']);
@@ -114,9 +140,33 @@ Route::get('reports/balance-sheet', [ReportController::class, 'balanceSheet']);
 // //Shipment
 // Route::get('/shipments', [ShipmentController::class, 'index']);
 // Route::post('/shipments', [ShipmentController::class, 'store']);
-// Route::get('/shipments/{shipment}', [ShipmentController::class, 'show']);
+// Route::middleware('auth:sanctum')->get(
+//     'shipments/my-bookings',
+//     [ShipmentController::class, 'myBookings']
+// );
+// //Route::apiResource('shipments', ShipmentController::class);
+// Route::middleware('auth:sanctum')->apiResource(
+//     'shipments',
+//     ShipmentController::class
+// );
+// Route::middleware('auth:sanctum')->get(
+//     'shipmentusers/profile',
+//     [ShipmentContactController::class, 'getUserData']
+// );
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('shipments/my-bookings', [ShipmentController::class, 'myBookings']);
+    Route::apiResource('shipments', ShipmentController::class);
+    Route::get('shipmentusers/profile', [ShipmentContactController::class, 'getUserData']);
+});
+Route::apiResource('shipment-contacts', ShipmentContactController::class);
 
-
+//Route::get('/bookings', [BookingController::class, 'index']);
+Route::apiResource('bookings', BookingController::class);
+Route::apiResource('incomings', IncomingController::class);
+Route::apiResource('consignees', ConsigneeController::class);
+Route::apiResource('consigners', ConsignerController ::class);
+Route::apiResource('branches', BranchController::class);
+//
 Route::get('/export/customers', [ExportController::class, 'customers']);
 Route::get('/export/suppliers', [ExportController::class, 'suppliers']);
 Route::get('/export/products', [ExportController::class, 'products']);
@@ -126,6 +176,13 @@ Route::get('/export/invoices', [ExportController::class, 'invoices']);
 Route::get('/export/expenses', [ExportController::class, 'expenses']);
 Route::get('/export/payments', [ExportController::class, 'payments']);
 Route::get('/export/supplier-payments', [ExportController::class, 'supplierPayments']);
+
+Route::get('/export/bookings', [ExportController::class, 'bookings']);
+
+Route::get(
+    '/dynamic-export/{module}',
+    [DynamicExportController::class, 'export']
+);
 //import 
 Route::post('/import/customers', [ImportController::class, 'customers']);
 Route::post('/import/suppliers', [ImportController::class, 'suppliers']);
@@ -134,3 +191,5 @@ Route::post('/import/user-types', [ImportController::class, 'userTypes']);
 Route::post('/import/expenses', [ImportController::class, 'expenses']);
 Route::post('/import/purchases', [ImportController::class, 'purchases']);
 Route::post('/import/invoices', [ImportController::class, 'invoices']);
+Route::post('/import/products', [ImportController::class, 'products']);
+Route::post('/invoices/{invoice}/pdf', [InvoiceController::class, 'uploadPdf']);

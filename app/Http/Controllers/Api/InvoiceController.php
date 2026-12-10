@@ -228,4 +228,23 @@ class InvoiceController extends Controller
         $next = (Invoice::max('id') ?? 0) + 1;
         return 'A' . str_pad($next, 6, '0', STR_PAD_LEFT);
     }
+
+    public function uploadPdf(Request $request, Invoice $invoice)
+{
+    $request->validate([
+        'pdf' => 'required|file|mimes:pdf|max:5120',
+    ]);
+
+    $filename = 'Invoice-' . $invoice->invoice_number . '.pdf';
+
+    $path = $request->file('pdf')->storeAs(
+        'invoices',
+        $filename,
+        'public'
+    );
+
+    return response()->json([
+        'url' => asset('storage/' . $path),
+    ]);
+}
 }

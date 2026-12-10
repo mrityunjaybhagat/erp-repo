@@ -74,4 +74,5 @@ class CustomerController extends Controller
         $customer->delete();
         return response()->json(null, 204);
     }
+    
 }

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Customer;
+use App\Models\ShippingModule\ShipmentContact;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -79,5 +81,15 @@ class UserController extends Controller
     {
         $user->delete();
         return response()->json(null, 204);
+    }
+
+    public function getUserData(Request $request)
+    {
+        $user = $request->user();
+        $customer = ShipmentContact::where('mobile', $user->mobile)->first();
+        return response()->json([
+            'user' => $user,
+            'customer' => $customer,
+        ]);
     }
 }
