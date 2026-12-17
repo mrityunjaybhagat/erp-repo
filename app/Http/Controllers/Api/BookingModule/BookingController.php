@@ -59,13 +59,27 @@ class BookingController extends Controller
         ]);
     }
 
+    public function nextConsignmentNo()
+    {
+        $nextId = DB::table('information_schema.TABLES')
+            ->where('TABLE_SCHEMA', DB::getDatabaseName())
+            ->where('TABLE_NAME', 'bookings')
+            ->value('AUTO_INCREMENT');
+
+        return response()->json([
+            'success' => true,
+            'consignment_no' => 'DPS' . str_pad(
+                $nextId, 4, '0', STR_PAD_LEFT
+            ),
+        ]);
+    }
     /**
      * POST /api/bookings
      */
    public function store(Request $request)
 {
     $validated = $request->validate([
-        'consignment_no' => 'nullable|string|max:255',
+        //'consignment_no' => 'nullable|string|max:255',
 
         // Production: uncomment when dropdowns are ready
         'consignor_id' => 'required|integer',
@@ -115,7 +129,15 @@ class BookingController extends Controller
         $validated['owner_risk'] =
             (bool) ($validated['owner_risk'] ?? false);
 
-        return Booking::create($validated);
+        //return Booking::create($validated);
+        $booking = Booking::create($validated);
+        $booking->consignment_no = 'DPS' . str_pad(
+            $booking->id, 4, '0', STR_PAD_LEFT
+        );
+
+        $booking->save();
+
+        return $booking;
     });
 
     return response()->json([
@@ -131,7 +153,7 @@ class BookingController extends Controller
     public function update(Request $request, Booking $booking)
     {
         $validated = $request->validate([
-            'consignment_no' => 'sometimes|nullable|string|max:255',
+            //'consignment_no' => 'sometimes|nullable|string|max:255',
             'consignor_id' => 'required|integer', // Production
             //'consignor_id' => 1, // Testing
              'consignee_id' => 'required|integer', // Production

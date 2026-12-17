@@ -161,6 +161,10 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::apiResource('shipment-contacts', ShipmentContactController::class);
 
 //Route::get('/bookings', [BookingController::class, 'index']);
+Route::get('bookings/next-consignment-no', [
+    BookingController::class,
+    'nextConsignmentNo'
+]);
 Route::apiResource('bookings', BookingController::class);
 Route::apiResource('incomings', IncomingController::class);
 Route::apiResource('consignees', ConsigneeController::class);
